@@ -82,3 +82,17 @@ export default function ResellersPage() {
     </AppLayout>
   );
 }
+
+
+/*
+export const loader = async ({ request }: LoaderFunctionArgs) => {
+  await requireUserSession(request);
+  return FrameworkEngine.loader(request);
+};
+
+export const action = async ({ request }: ActionFunctionArgs) => {
+  await requireUserSession(request);
+  return FrameworkEngine.action(request);
+};
+
+*/
