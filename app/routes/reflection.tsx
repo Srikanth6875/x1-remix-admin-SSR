@@ -7,8 +7,14 @@ import { requireUserSession, sessionStorage } from "~/utils/session.service";
 import { AuthService } from "~/user-auth/AuthService.service";
 import { AppLayout } from "~/components/Layout";
 
+type LoaderData = {
+  resellers: Reseller[];
+  userId: number;
+};
+
 export const loader = async ({ request }: LoaderFunctionArgs) => {
-  await requireUserSession(request);
+  const session = await requireUserSession(request);
+  const userId = session.get("userId");
   const { app_type, run_type, delete_id } = getParams(request, ["app_type", "run_type", "delete_id",]);
 
   const { class_Name, class_Method_Name, } = await getUserPermission(request, app_type!, run_type!);
@@ -19,7 +25,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   }
 
   const data = await ReflectionRegistry.executeReflectionEngine(class_Name, class_Method_Name, []);
-  return { resellers: data as Reseller[] };
+  return { resellers: data as Reseller[],  userId };
 };
 
 export const action = async ({ request }: ActionFunctionArgs) => {
@@ -66,7 +72,7 @@ async function getUserPermission(request: Request, app_type: string, run_type: s
 }
 
 export default function ResellersPage() {
-  const { resellers } = useLoaderData<{ resellers: Reseller[] }>();
+  const { resellers, userId  } = useLoaderData<LoaderData>();
   const columns = [
     { key: "id", label: "ID" },
     { key: "name", label: "Name" },
@@ -78,7 +84,7 @@ export default function ResellersPage() {
 
   return (
     <AppLayout>
-      <ResellerTable initialData={resellers} columns={columns} />
+      <ResellerTable initialData={resellers} columns={columns}  userId={userId} />
     </AppLayout>
   );
 }

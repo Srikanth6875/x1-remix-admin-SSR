@@ -11,9 +11,10 @@ type ColumnDef = {
 type Props = {
   initialData: any[];
   columns: ColumnDef[];
+  userId: number;
 };
 
-export const ResellerTable = ({ initialData, columns }: Props) => {
+export const ResellerTable = ({ initialData, columns, userId }: Props) => {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const action = searchParams.get("action");
@@ -55,12 +56,14 @@ export const ResellerTable = ({ initialData, columns }: Props) => {
       <div className="flex justify-between items-center mb-1">
         <h1 className="text-xl font-bold text-gray-800">Resellers List</h1>
 
-        <button
-          onClick={openAddModal}
-          className="px-2 py-1 bg-gradient-to-r from-emerald-400 to-teal-500 text-white rounded-lg hover:from-emerald-500 hover:to-teal-600 transition duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-0.5 font-medium"
-        >
-          Add Reseller
-        </button>
+        {userId !== 2 && (
+          <button
+            onClick={openAddModal}
+            className="px-2 py-1 bg-gradient-to-r from-emerald-400 to-teal-500 text-white rounded-lg hover:from-emerald-500 hover:to-teal-600 transition duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-0.5 font-medium"
+          >
+            Add Reseller
+          </button>
+        )}
       </div>
 
       {showModal && (<ResellerModal reseller={resellerToEdit} onClose={closeModal} />)}
@@ -90,7 +93,7 @@ export const ResellerTable = ({ initialData, columns }: Props) => {
                 ))}
 
                 <td className="px-4 py-3 text-sm">
-                  <ActionButtons reseller={row} onEdit={() => openEditModal(row.id)} />
+                  <ActionButtons reseller={row} onEdit={() => openEditModal(row.id)} userId={userId} />
                 </td>
               </tr>
             ))}

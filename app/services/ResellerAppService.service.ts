@@ -9,6 +9,7 @@ export type Reseller = {
     address?: string | null;
     createdAt?: Date;
     updatedAt?: Date;
+    userId?: number;
 };
 
 export class ResellerAppService {
