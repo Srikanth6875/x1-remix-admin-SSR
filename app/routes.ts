@@ -19,4 +19,8 @@ export default [
     path: "/logout",
     file: "routes/logout.tsx",
   },
+  {
+    path: "/api/admin", // for apis execution
+    file: "routes/api.admin.ts",
+  }
 ] satisfies RouteConfig;

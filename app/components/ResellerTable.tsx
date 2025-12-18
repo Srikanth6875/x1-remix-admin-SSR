@@ -158,7 +158,7 @@ export const ResellerTable = ({ initialData, columns, userId }: Props) => {
         placeholder="Search resellers..."
         value={searchTerm}
         onChange={(e) => setSearchTerm(e.target.value)}
-        className="mb-3 w-full md:w-1/3 px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-gray-400"
+        className="mb-3 w-full md:w-1/3 px-2 py-1 border rounded-md focus:outline-none focus:ring-2 focus:ring-gray-400"
       />
 
       {showModal && (

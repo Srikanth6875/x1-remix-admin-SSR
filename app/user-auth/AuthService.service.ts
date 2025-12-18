@@ -27,57 +27,48 @@ export class AuthService {
   }
 
   async checkUserPermission(userId: number, appType: string, runType?: string) {
-    const roleIds = await this.getUserRoleIds(userId);
-    
     if (runType) {
-      return await this.getRunTypePermission(roleIds, appType, runType);
+      return await this.getRunTypePermission(userId, appType, runType);
     }
-    return await this.getDefaultAppPermission(roleIds, appType);
+    return await this.getDefaultAppPermission(userId, appType);
   }
 
-  private async getUserRoleIds(userId: number): Promise<number[]> {
-    const rows = await this.db.query('users as u', 'select', {
-      joins: [
-        { table: 'user_role_map as urm', first: 'u.u_id', operator: '=', second: 'urm.urm_u_id' },
-        { table: 'roles as r', first: 'urm.urm_r_id', operator: '=', second: 'r.r_id' }
-      ],
-      where: { 'u.u_id': userId, 'u.u_status': true, 'r.r_status': true },
-      select: ['r.r_id'],
-    });
-    return rows.map(r => r.r_id);
+
+  private async getRunTypePermission(userId: number, appType: string, runType: string) {
+    const row = await this.db.knex('users as u')
+      .join('user_role_map as urm', 'u.u_id', 'urm.urm_u_id')
+      .join('roles as r', 'urm.urm_r_id', 'r.r_id')
+      .join('role_permissions as rp', 'r.r_id', 'rp.rp_r_id')
+      .join('app_run_types as ar', 'rp.rp_app_run_type_id', 'ar.ar_id')
+      .join('app_types as a', 'ar.ar_a_id', 'a.a_id')
+      .where({
+        'u.u_id': userId,
+        'u.u_status': true,
+        'r.r_status': true,
+        'a.a_type': appType,
+        'ar.ar_type': runType,
+      })
+      .select('ar.ar_class as class_Name', 'ar.ar_method as class_Method_Name')
+      .first();
+    return row ?? null;
   }
 
-  private async getRunTypePermission(roleIds: number[], appType: string, runType: string) {
-    const run_type = await this.db.query('app_run_types as ar', 'select', {
-      joins: [
-        { table: 'app_types as a', first: 'ar.ar_a_id', operator: '=', second: 'a.a_id' }
-      ],
-      where: { 'a.a_type': appType, 'ar.ar_type': runType },
-      select: ['ar.ar_id', 'ar.ar_class', 'ar.ar_method', 'ar.ar_http_method'],
-      limit: 1
-    });
-
-    if (!run_type.length) return null;
-
-    const permission = await this.db.knex('role_permissions').where('rp_app_run_type_id', run_type[0].ar_id).whereIn('rp_r_id', roleIds).first();
-    if (!permission) return null;
-
-    return {
-      class_Name: run_type[0].ar_class,
-      class_Method_Name: run_type[0].ar_method
-    };
+  private async getDefaultAppPermission(userId: number, appType: string) {
+    const row = await this.db.knex('users as u')
+      .join('user_role_map as urm', 'u.u_id', 'urm.urm_u_id')
+      .join('roles as r', 'urm.urm_r_id', 'r.r_id')
+      .join('role_permissions as rp', 'r.r_id', 'rp.rp_r_id')
+      .join('app_types as a', 'rp.rp_app_type_id', 'a.a_id')
+      .where({
+        'u.u_id': userId,
+        'u.u_status': true,
+        'r.r_status': true,
+        'a.a_type': appType,
+      })
+      .select('a.a_default_class as class_Name', 'a.a_default_method as class_Method_Name')
+      .first();
+    return row ?? null;
   }
 
-  private async getDefaultAppPermission(roleIds: number[], appType: string) {
-    const app_type = await this.db.query('app_types', 'select', { where: { a_type: appType }, limit: 1 });
-    if (!app_type.length) return null;
 
-    const permission = await this.db.knex('role_permissions').where('rp_app_type_id', app_type[0].a_id).whereIn('rp_r_id', roleIds).first();
-    if (!permission) return null;
-
-    return {
-      class_Name: app_type[0].a_default_class,
-      class_Method_Name: app_type[0].a_default_method,
-    };
-  }
 }

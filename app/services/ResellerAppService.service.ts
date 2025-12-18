@@ -1,4 +1,4 @@
-import { DatabaseService } from "../shared-library/DatabaseService.service";
+import { DatabaseService } from "~/shared-library/DatabaseService.service";
 export type Reseller = {
     id: number;
     name: string;
@@ -14,7 +14,7 @@ export type Reseller = {
 
 export class ResellerAppService {
     constructor(private db = new DatabaseService()) { }
-    
+
     async ResellerList(): Promise<Reseller[]> {
         const resellers = await this.db.query("reseller", "select", {
             select: ["id", "name", "email", "companyName", "resellerType", "status", "address"],
